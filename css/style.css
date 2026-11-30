@@ -475,8 +475,18 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .field-error { display: block; margin-top: .35rem; font-size: .8rem; font-weight: 600; color: #d64545; }
 .field-error[hidden] { display: none; }
 .field-error--group, .field-error--check { margin: -.6rem 0 1rem; }
-.form__captcha strong { color: var(--green-dark); white-space: nowrap; }
-.form__captcha input { max-width: 140px; }
+/* verifica anti-spam ALTCHA, nei colori del sito */
+.form__altcha { margin-bottom: 1.1rem; }
+.form__altcha altcha-widget {
+  display: block;
+  --altcha-border-radius: 12px;
+  --altcha-max-width: 100%;
+  --altcha-color-primary: var(--green-dark);
+  --altcha-color-success: var(--green);
+  --altcha-checkbox-outline-color: var(--green);
+}
+.form__altcha.is-invalid altcha-widget { --altcha-border-color: #d64545; }
+.form__altcha .field-error { margin-top: .35rem; }
 .form__check input.is-invalid { outline: 2px solid #d64545; outline-offset: 2px; }
 /* campo trappola anti-bot: fuori dallo schermo, non visibile né raggiungibile da tastiera */
 .form__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

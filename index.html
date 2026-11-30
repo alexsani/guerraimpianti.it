@@ -17,9 +17,8 @@
   <meta property="og:site_name" content="Guerra Impianti">
   <meta property="og:title" content="Guerra Impianti | Elettricista, Fotovoltaico e Allarmi a Reggio Emilia">
   <meta property="og:description" content="Impianti elettrici, fotovoltaico, domotica e allarmi a Reggio Emilia: progettiamo e installiamo soluzioni per una casa più efficiente e sicura. Sopralluogo gratuito.">
-  <!-- TEMPORANEO finché www.guerraimpianti.it non è online: og:url e og:image puntano a GitHub Pages. Al passaggio al dominio definitivo ripristinare https://www.guerraimpianti.it/ -->
-  <meta property="og:url" content="https://alexsani.github.io/guerraimpianti.it/">
-  <meta property="og:image" content="https://alexsani.github.io/guerraimpianti.it/img/og-image.jpg">
+  <meta property="og:url" content="https://www.guerraimpianti.it/">
+  <meta property="og:image" content="https://www.guerraimpianti.it/img/og-image.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -33,7 +32,7 @@
   <link rel="preload" as="image" type="image/webp" href="img/fotovoltaico-1920.webp" media="(min-width: 768px)" fetchpriority="high">
   <!-- font in locale (cartella fonts/): nessuna richiesta a Google Fonts -->
   <link rel="preload" as="font" type="font/woff2" href="fonts/plus-jakarta-sans-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=23">
+  <link rel="stylesheet" href="css/style.css?v=24">
 
   <!-- Dati strutturati per Google: scheda dell'attività locale -->
   <script type="application/ld+json">
@@ -521,11 +520,10 @@
         </div>
 
         <!--
-          Il modulo non ha un backend. Per riceverlo via email puoi usare un servizio
-          come Formspree o Netlify Forms: imposta action="https://formspree.io/f/IL_TUO_ID"
-          e rimuovi l'attributo data-demo.
+          Il modulo viene inviato via email da contatti.php (hosting Aruba).
+          Per provarlo senza inviare nulla aggiungi l'attributo data-demo.
         -->
-        <form class="form reveal" action="#" method="post" data-demo novalidate>
+        <form class="form reveal" action="contatti.php" method="post" novalidate>
           <p class="form__hint"><span class="req" aria-hidden="true">*</span> campo obbligatorio · <span class="req" aria-hidden="true">**</span> obbligatorio almeno uno tra telefono ed email</p>
 
           <label>Nome e cognome <span class="req" aria-hidden="true">*</span>
@@ -550,11 +548,13 @@
             <span class="field-error" id="err-messaggio" hidden>Obbligatorio</span>
           </label>
 
-          <!-- Verifica anti-spam senza servizi esterni né cookie: domanda generata da js/main.js -->
-          <label class="form__captcha">Verifica anti-spam: quanto fa <strong class="captcha__q">3 + 4</strong>? <span class="req" aria-hidden="true">*</span>
-            <input type="text" name="verifica" inputmode="numeric" autocomplete="off" maxlength="3" required aria-describedby="err-verifica">
-            <span class="field-error" id="err-verifica" hidden>Obbligatorio</span>
-          </label>
+          <!-- Verifica anti-spam ALTCHA (js/altcha/ + altcha.php): un breve calcolo automatico nel browser,
+               senza servizi esterni né cookie. Parte da sola appena si inizia a compilare il modulo. -->
+          <div class="form__altcha">
+            <altcha-widget challenge="altcha.php" language="it" auto="onfocus"
+              configuration='{"humanInteractionSignature":false}'></altcha-widget>
+            <span class="field-error" id="err-altcha" hidden>Spunta “Non sono un robot”</span>
+          </div>
           <!-- Campo trappola per i bot: invisibile alle persone, deve restare vuoto (nome compatibile con Formspree) -->
           <div class="form__hp" aria-hidden="true">
             <label>Non compilare questo campo <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label>
@@ -620,6 +620,9 @@
     <svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
   </a>
 
-  <script src="js/main.js?v=11"></script>
+  <!-- ALTCHA (licenza MIT): come moduli, così le loro variabili non si mescolano con quelle della pagina -->
+  <script type="module" src="js/altcha/it.js?v=3.6.0"></script>
+  <script type="module" src="js/altcha/altcha.min.js?v=3.6.0"></script>
+  <script src="js/main.js?v=13"></script>
 </body>
 </html>

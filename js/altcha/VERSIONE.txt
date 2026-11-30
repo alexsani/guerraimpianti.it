@@ -1,0 +1,3 @@
+ALTCHA 3.6.0 (licenza MIT) dal pacchetto npm "altcha":
+- altcha.min.js = dist/main/altcha.min.js
+- it.js         = dist/i18n/it.js (testi in italiano)

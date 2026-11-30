@@ -5,3 +5,10 @@
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# cartella backup del vecchio sito: solo sul server, mai nel repository (resta il suo .htaccess)
+backup/*
+!backup/.htaccess
+
+# chiave segreta di ALTCHA, creata sul server da altcha.php
+.altcha-key.php

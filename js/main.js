@@ -195,9 +195,9 @@
     });
   }
 
-  // Modulo contatti (modalità demo: nessun invio reale)
+  // Modulo contatti, inviato a contatti.php (con data-demo: nessun invio reale)
   // Regole: nome e cognome, almeno un recapito (telefono o email), messaggio,
-  // risposta alla verifica anti-spam e consenso privacy obbligatori.
+  // verifica anti-spam ALTCHA e consenso privacy obbligatori.
   // Gli errori compaiono sotto i campi solo dopo il tentativo di invio
   // e spariscono appena il campo viene corretto.
   const form = document.querySelector('.form');
@@ -205,20 +205,30 @@
     const status = form.querySelector('.form__status');
     const f = name => form.elements[name];
     const err = id => form.querySelector('#err-' + id);
-    const captchaQ = form.querySelector('.captcha__q');
+    const altcha = form.querySelector('altcha-widget');
     const MIN_SECONDS = 3;          // un umano impiega più di 3 secondi a compilare
-    let captchaAnswer = 7;
     let openedAt = Date.now();
     let submitted = false;          // dopo il primo tentativo la validazione diventa "dal vivo"
 
-    const newCaptcha = () => {
-      const a = 1 + Math.floor(Math.random() * 9);
-      const b = 1 + Math.floor(Math.random() * 9);
-      captchaAnswer = a + b;
-      captchaQ.textContent = `${a} + ${b}`;
-      f('verifica').value = '';
+    // ALTCHA: la risposta (payload) sta nel campo nascosto "altcha" che il widget aggiunge al modulo
+    const altchaPayload = () => (form.elements.altcha && form.elements.altcha.value) || '';
+    const setAltchaError = bad => {
+      form.querySelector('.form__altcha')?.classList.toggle('is-invalid', bad);
+      err('altcha').hidden = !bad;
+      return !bad;
     };
-    newCaptcha();
+    // se la verifica non è ancora partita o finita, la avvio e aspetto il risultato
+    const ensureAltcha = async () => {
+      if (altchaPayload()) return true;
+      if (!altcha || typeof altcha.verify !== 'function') return false;   // script ALTCHA non caricato
+      await altcha.verify().catch(() => null);
+      return !!altchaPayload();
+    };
+    // ogni verifica vale per un solo invio: dopo un tentativo ne serve una nuova
+    const resetAltcha = () => { if (altcha && typeof altcha.reset === 'function') altcha.reset(); };
+    altcha?.addEventListener('statechange', e => {
+      if (e.detail?.state === 'verified') setAltchaError(false);
+    });
 
     const phoneOk = v => /^\+?[\d\s./-]{6,20}$/.test(v) && v.replace(/\D/g, '').length >= 6;
 
@@ -251,20 +261,16 @@
         return okTel && okEmail;
       },
       messaggio: () => setError('messaggio', 'messaggio', f('messaggio').value.trim().length >= 5 ? '' : 'Obbligatorio'),
-      verifica: () => {
-        const v = f('verifica').value.trim();
-        return setError('verifica', 'verifica', !v ? 'Obbligatorio' : (Number(v) === captchaAnswer ? '' : 'Risposta non corretta'));
-      },
       privacy: () => setError('privacy', 'privacy', f('privacy').checked ? '' : 'Obbligatorio'),
     };
-    const fieldToCheck = { nome: 'nome', telefono: 'recapito', email: 'recapito', messaggio: 'messaggio', verifica: 'verifica', privacy: 'privacy' };
+    const fieldToCheck = { nome: 'nome', telefono: 'recapito', email: 'recapito', messaggio: 'messaggio', privacy: 'privacy' };
 
     const clearAll = () => {
       form.querySelectorAll('.is-invalid').forEach(x => { x.classList.remove('is-invalid'); x.removeAttribute('aria-invalid'); });
       form.querySelectorAll('.field-error').forEach(x => { x.hidden = true; });
     };
 
-    form.addEventListener('submit', e => {
+    form.addEventListener('submit', async e => {
       e.preventDefault();
       submitted = true;
       const results = Object.values(checks).map(fn => fn());
@@ -285,15 +291,28 @@
       if (form.hasAttribute('data-demo')) {
         showSuccess();
       } else {
-        // invio reale al servizio indicato in action (es. Formspree), senza lasciare la pagina
+        // invio reale a contatti.php (indicato in action), senza lasciare la pagina
         const btn = form.querySelector('button[type="submit"]');
         btn.disabled = true;
-        status.className = 'form__status'; status.textContent = 'Invio in corso…';
+        status.className = 'form__status'; status.textContent = 'Verifica anti-spam in corso…';
+        if (!(await ensureAltcha())) {
+          btn.disabled = false;
+          setAltchaError(true);
+          status.className = 'form__status err';
+          status.textContent = 'Verifica anti-spam non riuscita: spunta “Non sono un robot” e riprova.';
+          return;
+        }
+        status.textContent = 'Invio in corso…';
         fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
-          .then(res => { if (!res.ok) throw new Error(res.status); showSuccess(); })
-          .catch(() => {
+          .then(async res => {
+            if (res.ok) return showSuccess();
+            const data = await res.json().catch(() => ({}));
+            throw { userMessage: data.error };   // messaggio in italiano preparato da contatti.php
+          })
+          .catch(e => {
             status.className = 'form__status err';
-            status.textContent = 'Invio non riuscito. Riprova o contattaci per telefono o email.';
+            status.textContent = e?.userMessage || 'Invio non riuscito. Riprova o contattaci per telefono o email.';
+            resetAltcha();   // la verifica usata non vale più: al prossimo invio ne parte una nuova
           })
           .finally(() => { btn.disabled = false; });
       }
@@ -303,6 +322,7 @@
     const success = form.querySelector('.form__success');
     function showSuccess() {
       form.reset();
+      resetAltcha();
       clearAll();
       status.textContent = ''; status.className = 'form__status';
       form.classList.add('is-sent');
@@ -313,7 +333,6 @@
     form.querySelector('.form__again').addEventListener('click', () => {
       success.hidden = true;
       form.classList.remove('is-sent');
-      newCaptcha();
       submitted = false;
       openedAt = Date.now();
       f('nome').focus();
