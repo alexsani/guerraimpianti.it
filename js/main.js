@@ -58,7 +58,7 @@
   if (mapLink) {
     const ua = navigator.userAgent;
     const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (isIOS) mapLink.href = 'https://maps.apple.com/?q=' + encodeURIComponent('Via Tedeschi 1, 42124 Reggio Emilia RE');
+    if (isIOS) mapLink.href = 'https://maps.apple.com/?q=' + encodeURIComponent('Via Lazaro Lodovico Zamenhof 5, 42122 Massenzatico (RE)');
   }
 
   // Indirizzo sempre allineato alla sezione visibile: quando lo scroll si ferma
